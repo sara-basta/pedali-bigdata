@@ -21,6 +21,7 @@ Variables d'environnement (toutes facultatives) :
 """
 import json
 import os
+import signal
 import time
 
 from pyspark.sql import functions as F
@@ -193,8 +194,25 @@ def progress_summary(q):
 
 
 def monitor(spark, queries, timeout_s=TIMEOUT_S, every_s=MONITOR_S, log_path=PROGRESS_LOG):
-    """Affiche périodiquement l'état des requêtes, enregistre les progress, puis arrête tout."""
+    """Affiche périodiquement l'état des requêtes, enregistre les progress, puis arrête tout.
+
+    Ctrl+C : PySpark installe par défaut un gestionnaire SIGINT qui appelle cancelAllJobs()
+    PENDANT l'appel Java bloquant awaitAnyTermination ; ce double appel py4j fait planter
+    le script (« reentrant call »). On remplace donc ce gestionnaire par un simple drapeau,
+    lu entre deux attentes courtes (POLL_S) : l'arrêt reste propre (q.stop()).
+    """
+    poll_s = 5
+    stop = {"flag": False}
+    previous = signal.getsignal(signal.SIGINT)
+
+    def on_sigint(*_):
+        if not stop["flag"]:
+            print("\nCtrl+C reçu : arrêt propre des requêtes au prochain point de contrôle...")
+        stop["flag"] = True
+
+    signal.signal(signal.SIGINT, on_sigint)
     deadline = time.time() + timeout_s
+    next_report = time.time() + every_s
     seen = {}
     dropped = {q.name: 0 for q in queries}     # lignes écartées par le watermark (cumul)
     log = None
@@ -204,10 +222,15 @@ def monitor(spark, queries, timeout_s=TIMEOUT_S, every_s=MONITOR_S, log_path=PRO
     except OSError:
         pass
     try:
-        while time.time() < deadline:
-            # Lève une exception si une requête a échoué ; sinon rend la main après every_s
-            spark.streams.awaitAnyTermination(min(every_s, max(1, deadline - time.time())))
+        while time.time() < deadline and not stop["flag"]:
+            # Lève une exception si une requête a échoué ; sinon rend la main après poll_s
+            spark.streams.awaitAnyTermination(poll_s)
             spark.streams.resetTerminated()
+            if not any(q.isActive for q in queries):
+                break
+            if time.time() < next_report or stop["flag"]:
+                continue
+            next_report = time.time() + every_s
             print("\n" + "-" * 30 + f" suivi {time.strftime('%H:%M:%S')} " + "-" * 30)
             for q in queries:
                 print(progress_summary(q))
@@ -225,14 +248,11 @@ def monitor(spark, queries, timeout_s=TIMEOUT_S, every_s=MONITOR_S, log_path=PRO
                         log.write(json.dumps({"query": q.name, **p}) + "\n")
             if log:
                 log.flush()
-            if not any(q.isActive for q in queries):
-                break
-    except KeyboardInterrupt:
-        print("\nCtrl+C : arrêt des requêtes...")
     finally:
         for q in queries:
             if q.isActive:
-                q.stop()
+                q.stop()                        # termine proprement le batch en cours
+        signal.signal(signal.SIGINT, previous)
         if log:
             log.close()
     print("Toutes les requêtes sont arrêtées.")
