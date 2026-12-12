@@ -1,4 +1,4 @@
-"""Partie 6 - Analyse de graphes avec GraphFrames (PySpark).
+"""Partie 6 - Analyse de graphes avec GraphFrames (PySpark).  [version 2 : correctif OOM]
 
 Graphe orienté stations -> stations construit à partir de la couche Silver :
   sommets = stations du référentiel (id = station_id)
@@ -51,6 +51,11 @@ FAULTY_VEHICLE = "V-SC-0137"
 SPARK_CONF = {
     "spark.sql.shuffle.partitions": "8",          # petit graphe : inutile d'avoir 200 tâches
     "spark.sql.session.timeZone": "UTC",
+    "spark.driver.memory": "2g",                  # motifs find() + plans itératifs (défaut 1g)
+    # AQE désactivé : à chaque étape, AdaptiveSparkPlanExec régénère le texte complet du plan
+    # (explainString). Les algorithmes itératifs de GraphFrames produisent des plans énormes
+    # -> OutOfMemoryError dans le driver. Sur un graphe de 400 sommets, AQE n'apporte rien.
+    "spark.sql.adaptive.enabled": "false",
 }
 
 timings = {}
@@ -128,7 +133,7 @@ def main():
     spark = get_spark("pedali-p6-graphframes", [PKG_GRAPHFRAMES], conf=SPARK_CONF)
     sc = spark.sparkContext
     sc.setLogLevel("WARN")
-    sc.setCheckpointDir(CKPT_DIR)       # obligatoire pour connectedComponents (algorithme GraphFrames)
+    sc.setCheckpointDir(CKPT_DIR)       # exigé par connectedComponents de GraphFrames (et utile aux itérations)
     GraphFrame = import_graphframes(spark)
     from graphframes.lib import AggregateMessages as AM
 
@@ -302,13 +307,19 @@ def main():
         return df
 
     def run_components():
-        df = g.connectedComponents().select(F.col("id").alias("station_id"), "city", "component").cache()
+        # algorithm="graphx" : l'implémentation par défaut de GraphFrames ("graphframes")
+        # enchaîne des jointures de DataFrames et des checkpoints ; avec GraphFrames 0.8.4 /
+        # Spark 3.5, la description du plan (InMemoryRelation.toString) grossit à chaque
+        # itération et fait déborder la mémoire du driver (OutOfMemoryError: Java heap space).
+        # La variante "graphx" délègue le calcul à GraphX (Pregel) : même résultat, sans ce problème.
+        df = (g.connectedComponents(algorithm="graphx")
+              .select(F.col("id").alias("station_id"), "city", "component").cache())
         df.count()
         return df
 
     pr = timed(f"GraphFrames pageRank (maxIter={PR_ITER}, reset={PR_RESET})", run_pagerank)
     show(pr.orderBy(F.desc("pagerank")).limit(10), title="Top 10 PageRank (GraphFrames)")
-    cc = timed("GraphFrames connectedComponents", run_components)
+    cc = timed("GraphFrames connectedComponents (algorithm=graphx)", run_components)
     show(cc.groupBy("city").agg(F.countDistinct("component").alias("composantes"),
                                 F.count("*").alias("stations")).orderBy("city"),
          title="Composantes connexes par ville (stations sans trajet = composante isolée)")
