@@ -1,0 +1,9 @@
+{
+  "trajets ENDED dédoublonnés": 7.802,
+  "GraphFrames degrees / inDegrees / outDegrees": 1.375,
+  "find aller-retour": 0.477,
+  "find boucle de 3 stations": 0.508,
+  "find corridor A->B->C": 0.422,
+  "GraphFrames pageRank (maxIter=20, reset=0.15)": 15.23,
+  "GraphFrames connectedComponents (algorithm=graphx)": 3.29
+}

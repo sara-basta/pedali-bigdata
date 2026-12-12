@@ -1,0 +1,152 @@
+# Sortie de : docker exec -it jupyter bash graphx/run_graphx.sh  (12/12/2026 17:08 UTC)
+
+Spark context Web UI available at http://jupyter:4040
+Spark context available as 'sc' (master = spark://spark-master:7077, app id = app-20261212170858-0001).
+Spark session available as 'spark'.
+==============================================================================
+GraphX - lecture de s3a://lake/gold/graph_export
+==============================================================================
+26/12/12 17:09:09 WARN MetricsConfig: Cannot locate configuration: tried hadoop-metrics2-s3a-file-system.properties,hadoop-metrics2.properties
+[   1.322 s] construction Graph + cache
+Graphe : 400 sommets, 10354 arêtes orientées
+[   0.281 s] GraphX inDegrees
+[   0.220 s] GraphX outDegrees
+[   0.172 s] GraphX degrees
+[   0.281 s] GraphX aggregateMessages (solde net)
+
+--- Top 10 degrés (GraphX)
++----------+----------+---+------+--------+---------+---------+
+|station_id|city      |vid|degree|inDegree|outDegree|solde_net|
++----------+----------+---+------+--------+---------+---------+
+|S-CAS-002 |Casablanca|1  |135   |77      |58       |27       |
+|S-CAS-001 |Casablanca|0  |129   |64      |65       |-9       |
+|S-MAR-001 |Marrakech |140|123   |66      |57       |2        |
+|S-RAB-001 |Rabat     |230|119   |63      |56       |25       |
+|S-CAS-003 |Casablanca|2  |115   |64      |51       |32       |
+|S-CAS-007 |Casablanca|6  |112   |55      |57       |12       |
+|S-RAB-002 |Rabat     |231|109   |58      |51       |28       |
+|S-CAS-016 |Casablanca|15 |107   |57      |50       |16       |
+|S-CAS-005 |Casablanca|4  |105   |62      |43       |35       |
+|S-CAS-023 |Casablanca|22 |104   |61      |43       |1        |
++----------+----------+---+------+--------+---------+---------+
+only showing top 10 rows
+
+[   5.746 s] GraphX staticPageRank(numIter=20, reset=0.15)
+[   9.605 s] GraphX pageRank(tol=1.0E-4, reset=0.15)
+
+--- Top 10 PageRank (GraphX, stations les plus centrales)
++----------+-----------------------+----------+---------------+------------------+------------------+
+|station_id|name                   |city      |zone_type      |pagerank_static   |pagerank_tol      |
++----------+-----------------------+----------+---------------+------------------+------------------+
+|S-CAS-002 |Gare Casa-Port         |Casablanca|gare           |2.4898294050558447|2.489509553781294 |
+|S-MAR-001 |Gare de Marrakech      |Marrakech |gare           |2.446882396819679 |2.4465898474860945|
+|S-RAB-001 |Gare Rabat-Ville       |Rabat     |gare           |2.3468370732930075|2.3467418755890876|
+|S-TNG-007 |Port Tanger Ville      |Tanger    |gare           |2.2332672749295055|2.233138041038965 |
+|S-RAB-002 |Gare Rabat-Agdal       |Rabat     |gare           |2.2075780689320883|2.2075350137274974|
+|S-TNG-001 |Gare Tanger-Ville      |Tanger    |gare           |2.041283504375953 |2.0412145850364203|
+|S-CAS-001 |Gare Casa-Voyageurs    |Casablanca|gare           |2.023838151778821 |2.02359995184214  |
+|S-CAS-023 |Gauthier - Poste       |Casablanca|centre_affaires|2.012127576046111 |2.0119280931501127|
+|S-CAS-005 |Twin Center            |Casablanca|centre_affaires|1.9981790737524703|1.9979988811655733|
+|S-MAR-013 |Guéliz - Rue Al Massira|Marrakech |centre_affaires|1.9876097483250297|1.987344618490515 |
++----------+-----------------------+----------+---------------+------------------+------------------+
+only showing top 10 rows
+
+[   0.557 s] GraphX connectedComponents
+
+--- Composantes connexes : nombre par ville (attendu : 1 par ville, aucun lien inter-villes)
++----------+-----------+--------+
+|city      |composantes|stations|
++----------+-----------+--------+
+|Casablanca|1          |140     |
+|Marrakech |1          |90      |
+|Rabat     |1          |90      |
+|Tanger    |1          |80      |
++----------+-----------+--------+
+
+Composantes au total : 4
+[   0.997 s] GraphX ShortestPaths vers 4 gares
+
+--- Sauts nécessaires pour rejoindre la gare principale de sa ville
++----------+--------------+-----------------------+--------+------------+---------+
+|city      |gare_reference|stations_qui_atteignent|stations|sauts_moyens|sauts_max|
++----------+--------------+-----------------------+--------+------------+---------+
+|Casablanca|S-CAS-001     |140                    |140     |1.53        |2        |
+|Marrakech |S-MAR-001     |90                     |90      |1.24        |2        |
+|Rabat     |S-RAB-001     |90                     |90      |1.28        |2        |
+|Tanger    |S-TNG-001     |80                     |80      |1.39        |2        |
++----------+--------------+-----------------------+--------+------------+---------+
+
+--- Stations les plus éloignées de leur gare (en sauts)
++----------+----------+--------------+---------------+------------------------+
+|station_id|city      |gare_reference|sauts_vers_gare|distances_tous_landmarks|
++----------+----------+--------------+---------------+------------------------+
+|S-CAS-003 |Casablanca|S-CAS-001     |2              |S-CAS-001:2             |
+|S-CAS-004 |Casablanca|S-CAS-001     |2              |S-CAS-001:2             |
+|S-CAS-006 |Casablanca|S-CAS-001     |2              |S-CAS-001:2             |
+|S-CAS-010 |Casablanca|S-CAS-001     |2              |S-CAS-001:2             |
+|S-CAS-015 |Casablanca|S-CAS-001     |2              |S-CAS-001:2             |
+|S-CAS-018 |Casablanca|S-CAS-001     |2              |S-CAS-001:2             |
+|S-CAS-020 |Casablanca|S-CAS-001     |2              |S-CAS-001:2             |
+|S-CAS-021 |Casablanca|S-CAS-001     |2              |S-CAS-001:2             |
+|S-CAS-022 |Casablanca|S-CAS-001     |2              |S-CAS-001:2             |
+|S-CAS-024 |Casablanca|S-CAS-001     |2              |S-CAS-001:2             |
++----------+----------+--------------+---------------+------------------------+
+only showing top 10 rows
+
+
+Écriture des résultats GraphX
+  vertex_ids -> s3a://lake/gold/graphx_results/vertex_ids
+  degrees -> s3a://lake/gold/graphx_results/degrees
+  pagerank -> s3a://lake/gold/graphx_results/pagerank
+  components -> s3a://lake/gold/graphx_results/components
+  shortest_paths -> s3a://lake/gold/graphx_results/shortest_paths
+  timings -> s3a://lake/gold/graphx_results/timings
+
+==============================================================================
+Comparaison GraphX vs GraphFrames (même graphe agrégé)
+==============================================================================
+Degrés : 400 stations comparées, 0 différence(s) (degree, in, out, solde net)
++--------+--------------------+--------------------+------------------+
+|stations|ecart_max           |ecart_moyen         |correlation       |
++--------+--------------------+--------------------+------------------+
+|400     |4.995250986183919E-7|2.466678956539875E-7|0.9999999999997982|
++--------+--------------------+--------------------+------------------+
+
+--- Top 10 PageRank côte à côte
++----------+----------+------------------+-----------+------------------+---------------------+
+|station_id|city      |pagerank_static   |gf_pagerank|pagerank_tol      |ecart                |
++----------+----------+------------------+-----------+------------------+---------------------+
+|S-CAS-002 |Casablanca|2.4898294050558447|2.489829   |2.489509553781294 |4.0505584486538737E-7|
+|S-MAR-001 |Marrakech |2.446882396819679 |2.446882   |2.4465898474860945|3.9681967889393377E-7|
+|S-RAB-001 |Rabat     |2.3468370732930075|2.346837   |2.3467418755890876|7.329300766301117E-8 |
+|S-TNG-007 |Tanger    |2.2332672749295055|2.233267   |2.233138041038965 |2.749295053838807E-7 |
+|S-RAB-002 |Rabat     |2.2075780689320883|2.207578   |2.2075350137274974|6.893208848168797E-8 |
+|S-TNG-001 |Tanger    |2.041283504375953 |2.041284   |2.0412145850364203|4.956240471365447E-7 |
+|S-CAS-001 |Casablanca|2.023838151778821 |2.023838   |2.02359995184214  |1.5177882106698348E-7|
+|S-CAS-023 |Casablanca|2.012127576046111 |2.012128   |2.0119280931501127|4.239538893280326E-7 |
+|S-CAS-005 |Casablanca|1.9981790737524703|1.998179   |1.9979988811655733|7.375247035312782E-8 |
+|S-MAR-013 |Marrakech |1.9876097483250297|1.98761    |1.987344618490515 |2.5167497041955755E-7|
++----------+----------+------------------+-----------+------------------+---------------------+
+only showing top 10 rows
+
+Stations communes aux deux top 10 : 10 / 10
+
+--- Temps d'exécution (s)
+GraphX :
+     1.322  construction Graph + cache
+     0.281  GraphX inDegrees
+     0.220  GraphX outDegrees
+     0.172  GraphX degrees
+     0.281  GraphX aggregateMessages (solde net)
+     5.746  GraphX staticPageRank(numIter=20, reset=0.15)
+     9.605  GraphX pageRank(tol=1.0E-4, reset=0.15)
+     0.557  GraphX connectedComponents
+     0.997  GraphX ShortestPaths vers 4 gares
+GraphFrames (p6_graphframes.py) :
+     7.802  trajets ENDED dédoublonnés
+     1.375  GraphFrames degrees / inDegrees / outDegrees
+     0.477  find aller-retour
+     0.508  find boucle de 3 stations
+     0.422  find corridor A->B->C
+    15.230  GraphFrames pageRank (maxIter=20, reset=0.15)
+     3.290  GraphFrames connectedComponents (algorithm=graphx)
