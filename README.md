@@ -19,9 +19,9 @@ producer.py → Kafka (topic trips) → Spark Structured Streaming → MinIO (Br
 | 1 | Cluster Docker, SparkSession, positionnement | `notebooks/p1_cluster.py` | ✅ Jalon 1 |
 | 2 | Batch SparkCore (RDD) | `notebooks/p2_rdd.py` | ✅ Jalon 1 |
 | 3 | Spark SQL et DataFrames, Silver Parquet | `notebooks/p3_dataframes.py` | ✅ Jalon 1 |
-| 4 | Structured Streaming depuis Kafka | `notebooks/p4_streaming.py` | ⏳ Jalon 2 |
-| 5 | Pipeline de production (Silver / Gold Delta) | `notebooks/p5_pipeline.py` | ⏳ Jalon 2 |
-| 6 | GraphFrames (PySpark) et GraphX (Scala) | `notebooks/p6_graphframes.py`, `graphx/GraphAnalysis.scala` | ⏳ Jalon 2 |
+| 4 | Structured Streaming depuis Kafka | `notebooks/p4_streaming.py` | ✅ Jalon 2 |
+| 5 | Pipeline de production (Silver / Gold Delta) | `notebooks/p5_pipeline.py` | ✅ Jalon 2 |
+| 6 | GraphFrames (PySpark) et GraphX (Scala) | `notebooks/p6_graphframes.py`, `graphx/GraphAnalysis.scala` | ✅ Jalon 2 |
 
 Rapport du jalon 1 : [`report/rapport.pdf`](report/rapport.pdf) (source LaTeX : `report/rapport.tex`).
 
@@ -38,7 +38,7 @@ Rapport du jalon 1 : [`report/rapport.pdf`](report/rapport.pdf) (source LaTeX : 
 | Connecteur Kafka | `spark-sql-kafka-0-10_2.12:3.5.3` |
 | Delta Lake | `delta-spark_2.12:3.2.1` |
 | GraphFrames | `0.8.4-spark3.5-s_2.12` |
-| Dépendances Python | `docker/spark/requirements.txt` (pyspark, jupyterlab, pandas, pyarrow, kafka-python) |
+| Dépendances Python | `docker/spark/requirements.txt` (pyspark, jupyterlab, pandas, pyarrow, kafka-python, matplotlib) |
 
 Les jars Java (S3A, Kafka, Delta, GraphFrames) ne sont pas dans l'image. Spark les télécharge
 au premier lancement via `spark.jars.packages`, défini dans `notebooks/pedali_common.py`.
@@ -58,13 +58,18 @@ docker-compose.yml          Kafka, Spark Master + 2 Workers, MinIO (+ console), 
 docker/spark/               image Spark/Jupyter (Dockerfile + requirements.txt)
 data/                       stations.json et trips_history.jsonl, produits par producer/ (le .jsonl n'est pas versionné)
 producer/
-  gen_fake_history.py       génère trips_history.jsonl (schéma de l'énoncé, 5 % retards, 2 % doublons)
-  gen_fake_stations.py      génère stations.json (400 stations, 4 villes)
+  producer.py               générateur officiel de l'énoncé (--mode file / --mode kafka), non modifié
+  inject_events.py          événements de démonstration : retards (watermark, P4) et poussoir (P5)
+  replay_history.py         rejoue trips_history.jsonl dans le topic trips_replay (cohérence P5)
   upload_to_minio.py        copie un fichier local dans le bucket lake
+  gen_fake_history.py       générateurs de secours du jalon 1 (remplacés par producer.py)
+  gen_fake_stations.py
 notebooks/
-  pedali_common.py          SparkSession (Master + S3A/MinIO) et chemins du lake
+  pedali_common.py          SparkSession (Master + S3A/MinIO), chemins du lake, schémas, outils
   p1_cluster.py … p6_graphframes.py
-graphx/GraphAnalysis.scala  Partie 6 – GraphX
+graphx/
+  GraphAnalysis.scala       Partie 6 – GraphX
+  run_graphx.sh             commande spark-shell complète (S3A, cluster, UTF-8)
 report/
   rapport.tex / rapport.pdf rapport du jalon 1
   captures/                 captures Spark UI, Spark Master, MinIO
@@ -170,25 +175,56 @@ docker exec minio sh -c 'mc alias set local http://localhost:9000 "$MINIO_ROOT_U
 51 000 lignes lues, 14 370 trajets terminés distincts, 50 000 lignes dans la couche Silver.
 Les sorties complètes sont dans `report/sorties/`.
 
-## Jalon 2 – Parties 4 à 6 (à venir)
+## Jalon 2 – Parties 4 à 6
+
+Pas à pas détaillé (ordre des terminaux, ce qu'il faut voir, captures) : [`GUIDE_JALON2.md`](GUIDE_JALON2.md).
+
+Données : à partir du jalon 2, l'historique et le référentiel viennent du `producer.py` et du
+`stations.json` officiels (scénarios injectés pour la Partie 6). Les Parties 2 et 3 sont à relancer
+sur ce jeu.
 
 ```bash
-docker exec -it jupyter python notebooks/p4_streaming.py
+docker exec -it jupyter python producer/producer.py --mode file --n 50000 --stations data/stations.json --output data/trips_history.jsonl
 ```
 
+### Partie 4 – Structured Streaming
+
 ```bash
-docker exec -it jupyter python notebooks/p5_pipeline.py
+# T1 : flux temps réel (20 événements/s)
+docker exec -it jupyter python producer/producer.py --mode kafka --rate 20 --bootstrap kafka:9092 --stations data/stations.json
+# T2 : 4 requêtes (console append, Bronze JSON, comptage complete, fenêtre + watermark)
+docker exec -it -e P4_RESET=1 jupyter python notebooks/p4_streaming.py
+# T3 : démonstration du watermark (retards de 15 et 5 min)
+docker exec -it jupyter python producer/inject_events.py late --minutes 15 5
 ```
+
+### Partie 5 – Silver Parquet / Gold Delta
+
+```bash
+docker exec -it jupyter python producer/producer.py --mode kafka --rate 20 --speed 10 --bootstrap kafka:9092 --stations data/stations.json
+docker exec -it -e P5_RESET=1 jupyter python notebooks/p5_pipeline.py     # Ctrl+C -> inspection
+docker exec -it jupyter python notebooks/p5_pipeline.py                   # redémarrage depuis le checkpoint
+docker exec -it jupyter python notebooks/p5_pipeline.py inspect           # relectures batch seules
+```
+
+Sorties : `lake/silver/trips_clean/` (city, date), `lake/gold/kpi_city_10min/` (Delta, tumbling),
+`lake/gold/kpi_city_sliding_10min_5min/` et `lake/gold/kpi_user_sessions/` (Delta),
+checkpoints `lake/checkpoints/p5/{silver,tumbling,sliding,session}`.
+Cohérence sur l'historique complet : `producer/replay_history.py` puis `P5_TOPIC=trips_replay`.
+
+### Partie 6 – GraphFrames puis GraphX
 
 ```bash
 docker exec -it jupyter python notebooks/p6_graphframes.py
+docker exec -it jupyter bash graphx/run_graphx.sh
 ```
 
-```bash
-docker exec -it jupyter spark-shell --master spark://spark-master:7077 -i /opt/pedali/graphx/GraphAnalysis.scala
-```
+Sorties : `lake/gold/graph_analysis/result_type=<type>/city=<ville>/` (degrees, pagerank,
+components, motifs, balance, rebalancing, rebalancing_pairs, loops, timings),
+`lake/gold/graph_export/` (sommets / arêtes pour GraphX), `lake/gold/graphx_results/`,
+`report/captures/p6_graphe_marrakech.png`.
 
-Ces scripts ne sont encore que des squelettes : les étapes à réaliser y sont listées en `TODO`.
+Les chiffres de référence du jalon 2 sont dans le rapport et dans `report/sorties/`.
 
 ## Compiler le rapport
 
@@ -205,5 +241,11 @@ pdflatex rapport.tex && pdflatex rapport.tex
   Relancer avec `python` (voir plus haut).
 - **Git Bash sous Windows** : il réécrit les chemins `/opt/...` passés à `docker exec`.
   Préfixer la commande par `MSYS_NO_PATHCONV=1`, ou utiliser PowerShell.
-- **Scripts `.py` en CRLF** : `.gitattributes` force les fins de ligne LF, même depuis
+- **Scripts `.py` / `.sh` en CRLF** : `.gitattributes` force les fins de ligne LF, même depuis
   Windows.
+- **Gold Delta vide** : les fenêtres ne sont écrites qu'à la fermeture du watermark. Laisser tourner,
+  accélérer le producteur (`--speed 10`) ou envoyer un poussoir (`inject_events.py push`).
+- **Tout est écarté par le watermark après une relance du producteur** : le checkpoint a déjà vu
+  des `event_time` plus récents. Relancer la Partie 5 avec `P5_RESET=1`.
+- **Une application Spark reste `WAITING`** : une autre occupe les 4 cœurs (`spark.cores.max=4`).
+- Autres cas : voir la fin de `GUIDE_JALON2.md`.

@@ -9,10 +9,10 @@ import os
 import time
 
 from pyspark.sql import functions as F
-from pyspark.sql.types import (DoubleType, IntegerType, LongType, StringType,
-                               StructField, StructType)
+from pyspark.sql.types import StringType
 
-from pedali_common import BRONZE, SILVER, get_spark
+from pedali_common import (BRONZE, SILVER, STATION_SCHEMA, TRIP_SCHEMA, get_spark,  # noqa: F401
+                           read_stations)
 
 HISTORY = f"{BRONZE}/history/trips_history.jsonl"
 # stations.json est dans le dossier du projet, monté sur le driver ET sur les workers
@@ -37,39 +37,13 @@ def timed(label, fn):
 
 
 # ---------------------------------------------------------------- 1. Schémas explicites
-# Ce schéma est réutilisé en Partie 4 (from_json). event_time reste en texte ISO 8601
-# puis est converti : un format inattendu donne null au lieu de casser la lecture.
-TRIP_SCHEMA = StructType([
-    StructField("trip_id", StringType()),
-    StructField("user_id", StringType()),
-    StructField("vehicle_id", StringType()),
-    StructField("vehicle_type", StringType()),
-    StructField("start_station", StringType()),
-    StructField("end_station", StringType()),
-    StructField("city", StringType()),
-    StructField("status", StringType()),
-    StructField("duration_s", IntegerType()),
-    StructField("distance_km", DoubleType()),
-    StructField("battery_pct", IntegerType()),
-    StructField("price_mad", DoubleType()),
-    StructField("event_time", StringType()),
-])
-
-STATION_SCHEMA = StructType([
-    StructField("station_id", StringType()),
-    StructField("name", StringType()),
-    StructField("city", StringType()),
-    StructField("district", StringType()),
-    StructField("zone_type", StringType()),
-    StructField("capacity", IntegerType()),
-    StructField("latitude", DoubleType()),
-    StructField("longitude", DoubleType()),
-])
-
+# TRIP_SCHEMA et STATION_SCHEMA sont définis dans pedali_common.py (partagés avec les
+# Parties 4 et 5, qui réutilisent TRIP_SCHEMA dans from_json).
 trips = (spark.read.schema(TRIP_SCHEMA).json(HISTORY)
          .withColumn("event_ts", F.to_timestamp("event_time")))
-# multiLine : fonctionne que stations.json soit un tableau JSON ou un objet par ligne
-stations = spark.read.schema(STATION_SCHEMA).option("multiLine", True).json(STATIONS)
+# read_stations : accepte un tableau JSON ou un objet par ligne (format du stations.json
+# fourni avec producer.py), toujours avec le schéma explicite STATION_SCHEMA
+stations = read_stations(spark, STATIONS)
 
 print("=" * 60)
 trips.printSchema()
