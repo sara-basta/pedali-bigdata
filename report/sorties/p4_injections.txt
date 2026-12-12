@@ -1,0 +1,37 @@
+PS C:\WINDOWS\system32> docker exec -it jupyter python producer/inject_events.py late --minutes 15 5
+Heure actuelle (UTC) : 2026-12-12T13:13:54Z
+  -> trips : T-DEMO15MIN-1797081234 DEMO_RETARD_15MIN    ENDED     event_time=2026-12-12T12:58:54Z
+  -> trips : T-DEMO5MIN-1797081234  DEMO_RETARD_5MIN     ENDED     event_time=2026-12-12T13:08:54Z
+Watermark attendu ≈ max(event_time) - 10 min ≈ maintenant - 10 min (si le flux principal tourne en temps réel, --speed 1) :
+  retard 15 min -> plus ancien que le watermark : écarté par l'agrégation fenêtrée
+  retard  5 min -> plus récent que le watermark : pris en compte
+OK (flush effectué)
+
+What's next:
+    Try Docker Debug for seamless, persistent debugging tools in any container or image → docker debug jupyter
+    Learn more at https://docs.docker.com/go/debug-cli/
+PS C:\WINDOWS\system32> docker exec -it jupyter python producer/inject_events.py late --minutes 15 5
+Heure actuelle (UTC) : 2026-12-12T13:37:54Z
+  -> trips : T-DEMO15MIN-1797082674 DEMO_RETARD_15MIN    ENDED     event_time=2026-12-12T13:22:54Z
+  -> trips : T-DEMO5MIN-1797082674  DEMO_RETARD_5MIN     ENDED     event_time=2026-12-12T13:32:54Z
+Watermark attendu ≈ max(event_time) - 10 min ≈ maintenant - 10 min (si le flux principal tourne en temps réel, --speed 1) :
+  retard 15 min -> plus ancien que le watermark : écarté par l'agrégation fenêtrée
+  retard  5 min -> plus récent que le watermark : pris en compte
+OK (flush effectué)
+
+What's next:
+    Try Docker Debug for seamless, persistent debugging tools in any container or image → docker debug jupyter
+    Learn more at https://docs.docker.com/go/debug-cli/
+PS C:\WINDOWS\system32> docker exec -it jupyter python producer/inject_events.py late --minutes 15 5
+Heure actuelle (UTC) : 2026-12-12T13:46:36Z
+  -> trips : T-DEMO15MIN-1797083196 DEMO_RETARD_15MIN    ENDED     event_time=2026-12-12T13:31:36Z
+  -> trips : T-DEMO5MIN-1797083196  DEMO_RETARD_5MIN     ENDED     event_time=2026-12-12T13:41:36Z
+Watermark attendu ≈ max(event_time) - 10 min ≈ maintenant - 10 min (si le flux principal tourne en temps réel, --speed 1) :
+  retard 15 min -> plus ancien que le watermark : écarté par l'agrégation fenêtrée
+  retard  5 min -> plus récent que le watermark : pris en compte
+OK (flush effectué)
+
+What's next:
+    Try Docker Debug for seamless, persistent debugging tools in any container or image → docker debug jupyter
+    Learn more at https://docs.docker.com/go/debug-cli/
+PS C:\WINDOWS\system32>
