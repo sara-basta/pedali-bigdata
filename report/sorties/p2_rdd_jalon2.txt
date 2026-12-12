@@ -1,0 +1,89 @@
+PS D:\Documents\pedali-bigdata> docker exec -it jupyter python notebooks/p2_rdd.py
+https://repos.spark-packages.org/ added as a remote repository with the name: repo-1
+:: loading settings :: url = jar:file:/usr/local/lib/python3.11/site-packages/pyspark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Ivy Default Cache set to: /root/.ivy2/cache
+The jars for the packages stored in: /root/.ivy2/jars
+org.apache.hadoop#hadoop-aws added as a dependency
+com.amazonaws#aws-java-sdk-bundle added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-83ce8ac1-9767-4204-b740-37507d658e9e;1.0
+        confs: [default]
+        found org.apache.hadoop#hadoop-aws;3.3.4 in central
+        found com.amazonaws#aws-java-sdk-bundle;1.12.262 in central
+        found org.wildfly.openssl#wildfly-openssl;1.0.7.Final in central
+:: resolution report :: resolve 231ms :: artifacts dl 9ms
+        :: modules in use:
+        com.amazonaws#aws-java-sdk-bundle;1.12.262 from central in [default]
+        org.apache.hadoop#hadoop-aws;3.3.4 from central in [default]
+        org.wildfly.openssl#wildfly-openssl;1.0.7.Final from central in [default]
+        ---------------------------------------------------------------------
+        |                  |            modules            ||   artifacts   |
+        |       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+        ---------------------------------------------------------------------
+        |      default     |   3   |   0   |   0   |   0   ||   3   |   0   |
+        ---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-83ce8ac1-9767-4204-b740-37507d658e9e
+        confs: [default]
+        0 artifacts copied, 3 already retrieved (0kB/6ms)
+26/12/12 12:52:07 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/12 12:52:10 WARN MetricsConfig: Cannot locate configuration: tried hadoop-metrics2-s3a-file-system.properties,hadoop-metrics2.properties
+============================================================
+[  7.98 s] count(raw)
+Lignes lues         : 50000
+[  4.94 s] count(ended)
+Trajets ENDED       : 15612
+[  0.52 s] CA par ville
+
+Chiffre d'affaires par ville (MAD)
+  Casablanca     111,883.46
+  Marrakech       58,128.99
+  Rabat           56,013.93
+  Tanger          45,385.42
+[  0.45 s] Durée moyenne par ville et véhicule
+
+Durée moyenne d'un trajet (secondes)
+  Casablanca   BIKE       1673.6
+  Casablanca   EBIKE      1272.5
+  Casablanca   SCOOTER    1375.5
+  Marrakech    BIKE       1498.9
+  Marrakech    EBIKE      1052.9
+  Marrakech    SCOOTER    1072.3
+  Rabat        BIKE       1412.8
+  Rabat        EBIKE      1049.7
+  Rabat        SCOOTER    1134.1
+  Tanger       BIKE       1421.8
+  Tanger       EBIKE      1010.3
+  Tanger       SCOOTER    1073.9
+[  0.41 s] Top 5 stations
+
+Top 5 des stations de départ
+  S-MAR-002       166 trajets
+  S-MAR-004       156 trajets
+  S-MAR-005       150 trajets
+  S-CAS-001       144 trajets
+  S-MAR-001       134 trajets
+
+Lineage (toDebugString) du RDD du chiffre d'affaires :
+(2) PythonRDD[13] at collect at /opt/pedali/notebooks/p2_rdd.py:61 []
+ |  MapPartitionsRDD[12] at mapPartitions at PythonRDD.scala:160 []
+ |  ShuffledRDD[11] at partitionBy at NativeMethodAccessorImpl.java:0 []
+ +-(2) PairwiseRDD[10] at reduceByKey at /opt/pedali/notebooks/p2_rdd.py:60 []
+    |  PythonRDD[9] at reduceByKey at /opt/pedali/notebooks/p2_rdd.py:60 []
+    |  PythonRDD[6] at RDD at PythonRDD.scala:53 []
+    |      CachedPartitions: 2; MemorySize: 1106.0 KiB; DiskSize: 0.0 B
+    |  MapPartitionsRDD[5] at mapPartitions at PythonRDD.scala:160 []
+    |  ShuffledRDD[4] at partitionBy at NativeMethodAccessorImpl.java:0 []
+    +-(2) PairwiseRDD[3] at reduceByKey at /opt/pedali/notebooks/p2_rdd.py:50 []
+       |  PythonRDD[2] at reduceByKey at /opt/pedali/notebooks/p2_rdd.py:50 []
+       |  s3a://lake/bronze/history/trips_history.jsonl MapPartitionsRDD[1] at textFile at NativeMethodAccessorImpl.java:0 []
+       |  s3a://lake/bronze/history/trips_history.jsonl HadoopRDD[0] at textFile at NativeMethodAccessorImpl.java:0 []
+
+Transformations (lazy) : flatMap, filter, map, reduceByKey, aggregateByKey, mapValues, cache
+Actions (déclenchent un job) : count, collect, takeOrdered
+
+Spark UI sur http://localhost:4040 - capture du DAG, puis Entrée pour terminer...
+
+What's next:
+    Try Docker Debug for seamless, persistent debugging tools in any container or image → docker debug jupyter
+    Learn more at https://docs.docker.com/go/debug-cli/

@@ -1,0 +1,198 @@
+PS D:\Documents\pedali-bigdata> docker exec -it jupyter python notebooks/p3_dataframes.py
+https://repos.spark-packages.org/ added as a remote repository with the name: repo-1
+:: loading settings :: url = jar:file:/usr/local/lib/python3.11/site-packages/pyspark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Ivy Default Cache set to: /root/.ivy2/cache
+The jars for the packages stored in: /root/.ivy2/jars
+org.apache.hadoop#hadoop-aws added as a dependency
+com.amazonaws#aws-java-sdk-bundle added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-86404569-54a5-4a4e-9fc7-47069847c803;1.0
+        confs: [default]
+        found org.apache.hadoop#hadoop-aws;3.3.4 in central
+        found com.amazonaws#aws-java-sdk-bundle;1.12.262 in central
+        found org.wildfly.openssl#wildfly-openssl;1.0.7.Final in central
+:: resolution report :: resolve 243ms :: artifacts dl 8ms
+        :: modules in use:
+        com.amazonaws#aws-java-sdk-bundle;1.12.262 from central in [default]
+        org.apache.hadoop#hadoop-aws;3.3.4 from central in [default]
+        org.wildfly.openssl#wildfly-openssl;1.0.7.Final from central in [default]
+        ---------------------------------------------------------------------
+        |                  |            modules            ||   artifacts   |
+        |       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+        ---------------------------------------------------------------------
+        |      default     |   3   |   0   |   0   |   0   ||   3   |   0   |
+        ---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-86404569-54a5-4a4e-9fc7-47069847c803
+        confs: [default]
+        0 artifacts copied, 3 already retrieved (0kB/6ms)
+26/12/12 12:41:29 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/12 12:41:33 WARN MetricsConfig: Cannot locate configuration: tried hadoop-metrics2-s3a-file-system.properties,hadoop-metrics2.properties
+============================================================
+root
+ |-- trip_id: string (nullable = true)
+ |-- user_id: string (nullable = true)
+ |-- vehicle_id: string (nullable = true)
+ |-- vehicle_type: string (nullable = true)
+ |-- start_station: string (nullable = true)
+ |-- end_station: string (nullable = true)
+ |-- city: string (nullable = true)
+ |-- status: string (nullable = true)
+ |-- duration_s: integer (nullable = true)
+ |-- distance_km: double (nullable = true)
+ |-- battery_pct: integer (nullable = true)
+ |-- price_mad: double (nullable = true)
+ |-- event_time: string (nullable = true)
+ |-- event_ts: timestamp (nullable = true)
+
+[  6.08 s] count(raw)
+Lignes lues : 50000
+Stations    : 400
+26/12/12 12:41:52 WARN SparkStringUtils: Truncated the string representation of a plan since it was too large. This behavior can be adjusted by setting 'spark.sql.debug.maxToStringFields'.
+[ 22.69 s] count(ended)
+Trajets ENDED : 15612
+[  5.20 s] CA par ville (DataFrame)
+
+Chiffre d'affaires par ville - API DataFrame
+  Casablanca     111,883.46
+  Marrakech       58,128.99
+  Rabat           56,013.93
+  Tanger          45,385.42
+[  3.77 s] CA par ville (SQL)
+
+Chiffre d'affaires par ville - SQL
+  Casablanca     111,883.46
+  Marrakech       58,128.99
+  Rabat           56,013.93
+  Tanger          45,385.42
+[  7.53 s] Durée moyenne ville x véhicule (DataFrame)
+
+Durée moyenne d'un trajet (secondes)
+  Casablanca   BIKE       1673.6
+  Casablanca   EBIKE      1272.5
+  Casablanca   SCOOTER    1375.5
+  Marrakech    BIKE       1498.9
+  Marrakech    EBIKE      1052.9
+  Marrakech    SCOOTER    1072.3
+  Rabat        BIKE       1412.8
+  Rabat        EBIKE      1049.7
+  Rabat        SCOOTER    1134.1
+  Tanger       BIKE       1421.8
+  Tanger       EBIKE      1010.3
+  Tanger       SCOOTER    1073.9
+[  4.77 s] Top 5 stations (DataFrame)
+
+Top 5 des stations de départ
+  S-MAR-002       166 trajets
+  S-MAR-004       156 trajets
+  S-MAR-005       150 trajets
+  S-CAS-001       144 trajets
+  S-MAR-001       134 trajets
+[  4.06 s] Jointure + agrégat par zone
+
+Trajets et CA par ville et type de zone
+  Casablanca   centre_affaires        2276    42,361.69
+  Casablanca   residentiel            1665    38,668.18
+  Casablanca   commercial              839    11,724.97
+  Casablanca   tourisme                443     6,720.35
+  Casablanca   gare                    345     6,069.66
+  Casablanca   plage                   178     3,850.33
+  Casablanca   universite               97     2,488.28
+  Marrakech    tourisme               1200    18,358.51
+  Marrakech    residentiel             886    18,401.32
+  Marrakech    centre_affaires         864    12,983.58
+  Marrakech    universite              242     3,838.66
+  Marrakech    gare                    200     2,467.10
+  Marrakech    commercial              176     2,079.82
+  Rabat        centre_affaires        1076    18,406.52
+  Rabat        residentiel            1041    19,417.57
+  Rabat        commercial              347     4,544.95
+  Rabat        tourisme                330     4,522.46
+  Rabat        universite              293     5,126.78
+  Rabat        gare                    192     2,615.82
+  Rabat        plage                    99     1,379.83
+  Tanger       centre_affaires         943    14,663.56
+  Tanger       residentiel             851    16,022.50
+  Tanger       tourisme                316     5,017.27
+  Tanger       plage                   280     3,801.02
+  Tanger       gare                    202     2,403.91
+  Tanger       commercial              178     2,299.84
+  Tanger       universite               53     1,177.32
+Trajets sans station correspondante : 0
+[ 19.70 s] Répartition trip_band (UDF Python)
+[  1.77 s] Répartition trip_band (when/otherwise)
+
+Répartition par tranche de durée
+  UDF            : [('court', 4714), ('long', 3729), ('moyen', 7169)]
+  when/otherwise : [('court', 4714), ('long', 3729), ('moyen', 7169)]
+[  8.55 s] Écriture Silver Parquet (partitionBy city)
+
+Silver écrit dans s3a://lake/silver/trips_history : 49040 lignes
+
+============================================================
+explain(True) : jointure trajets ENDED x stations
+============================================================
+== Parsed Logical Plan ==
+'Aggregate ['city, 'zone_type], ['city, 'zone_type, count(1) AS nb_trajets#3964L]
++- Join LeftOuter, (start_station#4 = station_id#45)
+   :- Filter (status#7 = ENDED)
+   :  +- Project [trip_id#0, user_id#1, vehicle_id#2, vehicle_type#3, start_station#4, end_station#5, city#6, status#7, duration_s#8, distance_km#9, battery_pct#10, price_mad#11, event_time#12, to_timestamp(event_time#12, None, TimestampType, Some(Etc/UTC), false) AS event_ts#26]
+   :     +- Relation [trip_id#0,user_id#1,vehicle_id#2,vehicle_type#3,start_station#4,end_station#5,city#6,status#7,duration_s#8,distance_km#9,battery_pct#10,price_mad#11,event_time#12] json
+   +- Project [station_id#45, district#48, zone_type#49, capacity#50]
+      +- Relation [station_id#45,name#46,city#47,district#48,zone_type#49,capacity#50,latitude#51,longitude#52] json
+
+== Analyzed Logical Plan ==
+city: string, zone_type: string, nb_trajets: bigint
+Aggregate [city#6, zone_type#49], [city#6, zone_type#49, count(1) AS nb_trajets#3964L]
++- Join LeftOuter, (start_station#4 = station_id#45)
+   :- Filter (status#7 = ENDED)
+   :  +- Project [trip_id#0, user_id#1, vehicle_id#2, vehicle_type#3, start_station#4, end_station#5, city#6, status#7, duration_s#8, distance_km#9, battery_pct#10, price_mad#11, event_time#12, to_timestamp(event_time#12, None, TimestampType, Some(Etc/UTC), false) AS event_ts#26]
+   :     +- Relation [trip_id#0,user_id#1,vehicle_id#2,vehicle_type#3,start_station#4,end_station#5,city#6,status#7,duration_s#8,distance_km#9,battery_pct#10,price_mad#11,event_time#12] json
+   +- Project [station_id#45, district#48, zone_type#49, capacity#50]
+      +- Relation [station_id#45,name#46,city#47,district#48,zone_type#49,capacity#50,latitude#51,longitude#52] json
+
+== Optimized Logical Plan ==
+Aggregate [city#6, zone_type#49], [city#6, zone_type#49, count(1) AS nb_trajets#3964L]
++- Project [city#6, zone_type#49]
+   +- Join LeftOuter, (start_station#4 = station_id#45)
+      :- Project [start_station#4, city#6]
+      :  +- Filter (isnotnull(status#7) AND (status#7 = ENDED))
+      :     +- Relation [trip_id#0,user_id#1,vehicle_id#2,vehicle_type#3,start_station#4,end_station#5,city#6,status#7,duration_s#8,distance_km#9,battery_pct#10,price_mad#11,event_time#12] json
+      +- Project [station_id#45, zone_type#49]
+         +- Filter isnotnull(station_id#45)
+            +- Relation [station_id#45,name#46,city#47,district#48,zone_type#49,capacity#50,latitude#51,longitude#52] json
+
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- HashAggregate(keys=[city#6, zone_type#49], functions=[count(1)], output=[city#6, zone_type#49, nb_trajets#3964L])
+   +- Exchange hashpartitioning(city#6, zone_type#49, 200), ENSURE_REQUIREMENTS, [plan_id=1165]
+      +- HashAggregate(keys=[city#6, zone_type#49], functions=[partial_count(1)], output=[city#6, zone_type#49, count#3969L])
+         +- Project [city#6, zone_type#49]
+            +- BroadcastHashJoin [start_station#4], [station_id#45], LeftOuter, BuildRight, false
+               :- Project [start_station#4, city#6]
+               :  +- Filter (isnotnull(status#7) AND (status#7 = ENDED))
+               :     +- FileScan json [start_station#4,city#6,status#7] Batched: false, DataFilters: [isnotnull(status#7), (status#7 = ENDED)], Format: JSON, Location: InMemoryFileIndex(1 paths)[s3a://lake/bronze/history/trips_history.jsonl], PartitionFilters: [], PushedFilters: [IsNotNull(status), EqualTo(status,ENDED)], ReadSchema: struct<start_station:string,city:string,status:string>
+               +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=1160]
+                  +- Filter isnotnull(station_id#45)
+                     +- FileScan json [station_id#45,zone_type#49] Batched: false, DataFilters: [isnotnull(station_id#45)], Format: JSON, Location: InMemoryFileIndex(1 paths)[file:/opt/pedali/data/stations.json], PartitionFilters: [], PushedFilters: [IsNotNull(station_id)], ReadSchema: struct<station_id:string,zone_type:string>
+
+(plan complet enregistré dans /opt/pedali/data/p3_explain.txt)
+
+Temps mesurés (Partie 3) - à comparer avec la Partie 2 (RDD) dans le rapport
+    6.08 s  count(raw)
+   22.69 s  count(ended)
+    5.20 s  CA par ville (DataFrame)
+    3.77 s  CA par ville (SQL)
+    7.53 s  Durée moyenne ville x véhicule (DataFrame)
+    4.77 s  Top 5 stations (DataFrame)
+    4.06 s  Jointure + agrégat par zone
+   19.70 s  Répartition trip_band (UDF Python)
+    1.77 s  Répartition trip_band (when/otherwise)
+    8.55 s  Écriture Silver Parquet (partitionBy city)
+NB : la 1re action inclut le démarrage des executors et la 1re lecture S3.
+
+Spark UI sur http://localhost:4040 - captures DAG / SQL, puis Entrée pour terminer...
+
+What's next:
+    Try Docker Debug for seamless, persistent debugging tools in any container or image → docker debug jupyter
+    Learn more at https://docs.docker.com/go/debug-cli/

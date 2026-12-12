@@ -1,0 +1,7 @@
+[p5_silver_trips_clean] batch=12 entrée=1 lignes (0.0/s in, 0.7/s traitées) durée=1483 ms | watermark=2026-11-15T20:26:00.000Z | état=44 lignes, écartées par watermark=0 | Waiting for next trigger
+[p5_gold_tumbling] batch=12 entrée=1 lignes (0.0/s in, 0.2/s traitées) durée=5283 ms | watermark=2026-11-15T20:26:00.000Z | état=53 lignes, écartées par watermark=0 | Waiting for next trigger
+
+------------------------------ suivi 15:36:39 ------------------------------
+[p5_silver_trips_clean] batch=13 entrée=0 lignes (0.0/s in, 0.0/s traitées) durée=1118 ms | watermark=2026-11-16T11:50:00.000Z | état=1 lignes, écartées par watermark=0 | Waiting for next trigger
+[p5_gold_tumbling] batch=13 entrée=0 lignes (0.0/s in, 0.0/s traitées) durée=5759 ms | watermark=2026-11-16T11:50:00.000Z | état=2 lignes, écartées par watermark=0 | Waiting for next trigger     
+je fais ctl c?
